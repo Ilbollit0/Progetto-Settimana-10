@@ -41,6 +41,63 @@ npm run dev
 La chiave va nel file `.env` come `VITE_OWM_API_KEY`. Il file `.env` è in
 `.gitignore`, quindi la chiave non viene caricata su GitHub.
 
+## Struttura del progetto (scaffolding)
+
+```
+Progetto-Settimana-10/
+├── public/
+│   └── favicon.svg
+├── src/
+│   ├── components/
+│   │   ├── CustomNavbar.jsx   # navbar con hamburger su mobile
+│   │   ├── Footer.jsx         # crediti e fonte dati
+│   │   ├── Home.jsx           # landing page
+│   │   ├── Layout.jsx         # navbar + <Outlet /> + footer
+│   │   └── NotFound.jsx       # alert 404 per pagina inesistente
+│   ├── styles/
+│   │   └── custom.css         # personalizzazione di Bootstrap
+│   ├── App.jsx                # definizione delle rotte
+│   └── main.jsx               # entry point: BrowserRouter + CSS
+├── .env                       # API key (NON su git)
+├── .env.example               # modello del file .env
+├── index.html
+├── package.json
+├── vite.config.js
+└── README.md
+```
+
+## Scaffolding logico
+
+Come sono collegati tra loro i pezzi dell'app (aggiornato a ogni step).
+
+### Rotte
+
+| Percorso | Componente | Descrizione                         |
+| -------- | ---------- | ----------------------------------- |
+| `/`      | `Home`     | Landing page                        |
+| `*`      | `NotFound` | Alert 404 per percorsi inesistenti  |
+
+Tutte le rotte sono figlie di `Layout`, quindi navbar e footer sono sempre visibili.
+
+### Albero dei componenti
+
+```
+main.jsx
+└── <BrowserRouter>
+    └── <App>                      (Routes)
+        └── <Layout>               (rotta "/")
+            ├── <CustomNavbar>
+            ├── <Outlet>           → pagina della rotta corrente
+            │   ├── <Home>         (index)
+            │   └── <NotFound>     (*)
+            └── <Footer>
+```
+
+### Flusso dei dati
+
+- Per ora nessuno stato e nessuna fetch: i componenti sono solo di presentazione.
+- `NotFound` legge il percorso con `useLocation()` e naviga con `useNavigate()`.
+
 ## Diario di sviluppo
 
 ### Step 1 – Setup del progetto
@@ -54,3 +111,21 @@ La chiave va nel file `.env` come `VITE_OWM_API_KEY`. Il file `.env` è in
 - `BrowserRouter` avvolge l'app in `main.jsx`.
 - Creati `.env` (ignorato da git) e `.env.example` per la API key.
 - `index.html`: lingua `it` e titolo "App Meteo".
+
+### Step 2 – Rotte, layout e pagina 404
+
+- `App.jsx` definisce le rotte con `Routes`/`Route` di React Router:
+  - `/` → `Home` (landing page, per ora provvisoria);
+  - `*` → `NotFound` per qualsiasi percorso inesistente.
+- `Layout` è la rotta "genitore": contiene navbar, `<Outlet />` (dove compare
+  la pagina corrente) e footer. Usa flexbox (`min-vh-100`) così il footer resta
+  sempre in fondo.
+- `CustomNavbar`: navbar di react-bootstrap con icona meteo (react-icons) e
+  menu che su mobile si chiude nell'hamburger (`expand='md'`).
+- `Footer`: crediti e fonte dei dati.
+- `NotFound`: **alert** rosso che mostra il percorso non trovato, con i bottoni
+  "Torna alla home" e "Indietro". Su mobile i bottoni sono impilati a tutta
+  larghezza, da `sm` in su sono affiancati.
+- Aggiunte al README le sezioni "Struttura del progetto (scaffolding)" e
+  "Scaffolding logico" (rotte, albero dei componenti, flusso dei dati), da
+  aggiornare a ogni step.
