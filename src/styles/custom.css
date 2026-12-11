@@ -1,0 +1,4 @@
+/* Personalizzazione di Bootstrap
+   Questo file viene caricato DOPO bootstrap.min.css (vedi main.jsx),
+   quindi le regole e le variabili CSS (--bs-...) scritte qui hanno la precedenza.
+   (Colori, font e altri override verranno aggiunti nei prossimi step.) */
