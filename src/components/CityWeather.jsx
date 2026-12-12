@@ -1,20 +1,29 @@
 import { Container, Row, Col, Alert } from 'react-bootstrap';
 import { useParams, Link } from 'react-router';
 import { useFetch } from '../modules/useFetch';
-import { currentWeatherUrl, isValidCoords } from '../modules/weatherApi';
+import { currentWeatherUrl, forecastUrl, isValidCoords } from '../modules/weatherApi';
+import { groupForecastByDay, getHourlyTemps } from '../modules/forecast';
 import CurrentWeather from './CurrentWeather';
+import DailyForecast from './DailyForecast';
+import TemperatureChart from './TemperatureChart';
 import FetchSpinner from './common/FetchSpinner';
 import FetchError from './common/FetchError';
 
-// Pagina di dettaglio: legge le coordinate dall'URL e scarica il meteo attuale
+// Pagina di dettaglio: legge le coordinate dall'URL e scarica meteo attuale e previsioni
 const CityWeather = () => {
 	const { lat, lon } = useParams();
 	const validCoords = isValidCoords(lat, lon);
 
 	// Gli hook vanno chiamati sempre: con coordinate non valide passiamo null e la fetch non parte
-	const { data: weather, isLoading, fetchError } = useFetch(
-		validCoords ? currentWeatherUrl(lat, lon) : null,
-	);
+	const current = useFetch(validCoords ? currentWeatherUrl(lat, lon) : null);
+	const forecast = useFetch(validCoords ? forecastUrl(lat, lon) : null);
+
+	const days = forecast.data
+		? groupForecastByDay(forecast.data.list, forecast.data.city.timezone)
+		: [];
+	const hourlyTemps = forecast.data
+		? getHourlyTemps(forecast.data.list, forecast.data.city.timezone)
+		: [];
 
 	return (
 		<Container>
@@ -30,9 +39,19 @@ const CityWeather = () => {
 							<Link to='/'>Cerca una città</Link>
 						</Alert>
 					)}
-					{isLoading && <FetchSpinner />}
-					{fetchError && <FetchError error={fetchError} />}
-					{weather && <CurrentWeather weather={weather} />}
+
+					{/* Meteo attuale */}
+					{current.isLoading && <FetchSpinner />}
+					{current.fetchError && <FetchError error={current.fetchError} />}
+					{current.data && <CurrentWeather weather={current.data} />}
+
+					{/* Grafico delle prossime 24 ore e previsioni dei prossimi giorni */}
+					<div className='mt-3 d-flex flex-column gap-3'>
+						{forecast.isLoading && <FetchSpinner />}
+						{forecast.fetchError && <FetchError error={forecast.fetchError} />}
+						{hourlyTemps.length > 0 && <TemperatureChart data={hourlyTemps} />}
+						{days.length > 0 && <DailyForecast days={days} />}
+					</div>
 				</Col>
 			</Row>
 		</Container>

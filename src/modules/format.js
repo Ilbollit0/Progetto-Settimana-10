@@ -11,3 +11,12 @@ export const formatTime = (unixSeconds, timezone) =>
 
 // Arrotonda la temperatura: 8.77 → "9°"
 export const formatTemp = (temp) => `${Math.round(temp)}°`;
+
+// "2026-12-13" → "sabato 13 dic"
+export const formatDay = (dateKey) =>
+	new Date(`${dateKey}T12:00:00Z`).toLocaleDateString('it-IT', {
+		weekday: 'long',
+		day: 'numeric',
+		month: 'short',
+		timeZone: 'UTC',
+	});

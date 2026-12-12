@@ -56,14 +56,17 @@ Progetto-Settimana-10/
 │   │   ├── CityWeather.jsx    # pagina di dettaglio: legge lat/lon e scarica il meteo
 │   │   ├── CurrentWeather.jsx # card con il meteo attuale e i dettagli
 │   │   ├── CustomNavbar.jsx   # navbar con hamburger su mobile
+│   │   ├── DailyForecast.jsx  # previsioni dei prossimi giorni
 │   │   ├── Footer.jsx         # crediti e fonte dati
 │   │   ├── Home.jsx           # landing page con la ricerca
 │   │   ├── Layout.jsx         # navbar + <Outlet /> + footer
 │   │   ├── NotFound.jsx       # alert 404 per pagina inesistente
 │   │   ├── SearchForm.jsx     # form di ricerca (fetch solo al submit)
+│   │   ├── TemperatureChart.jsx # grafico Recharts delle prossime 24 ore
 │   │   └── WeatherIcon.jsx    # codice icona OpenWeatherMap → icona react-icons
 │   ├── modules/
-│   │   ├── format.js          # formattazione di orari e temperature
+│   │   ├── forecast.js        # previsioni per giorno e dati per il grafico
+│   │   ├── format.js          # formattazione di orari, giorni e temperature
 │   │   ├── useFetch.js        # custom hook per le fetch con AbortController
 │   │   └── weatherApi.js      # URL e funzioni per OpenWeatherMap
 │   ├── styles/
@@ -107,8 +110,11 @@ main.jsx
             │   │   └── <CityResults>
             │   ├── <CityWeather>  (meteo/:lat/:lon)
             │   │   ├── <Alert> coordinate non valide
-            │   │   ├── <FetchSpinner> / <FetchError>
-            │   │   └── <CurrentWeather>
+            │   │   ├── <FetchSpinner> / <FetchError>   (uno per ogni fetch)
+            │   │   ├── <CurrentWeather>
+            │   │   │   └── <WeatherIcon>
+            │   │   ├── <TemperatureChart>
+            │   │   └── <DailyForecast>
             │   │       └── <WeatherIcon>
             │   └── <NotFound>     (*)
             └── <Footer>
@@ -131,6 +137,14 @@ main.jsx
    caricamento della pagina e riparte se cambiano le coordinate.
 7. La risposta arriva a `CurrentWeather` come prop `weather`, che la mostra
    usando `WeatherIcon` e le funzioni di `format.js`.
+8. In parallelo `CityWeather` chiama `useFetch()` una seconda volta con l'URL
+   dell'API Forecast. Le due fetch sono indipendenti: ognuna ha il suo
+   spinner e il suo errore.
+9. `groupForecastByDay()` di `forecast.js` trasforma le 40 previsioni in un
+   riepilogo per giorno, che arriva a `DailyForecast` come prop `days`.
+10. Dagli stessi dati del forecast (nessuna fetch in più) `getHourlyTemps()`
+    prepara i punti delle prossime 24 ore, che arrivano a `TemperatureChart`
+    come prop `data`.
 
 - `NotFound` legge il percorso con `useLocation()` e naviga con `useNavigate()`.
 
@@ -201,3 +215,35 @@ main.jsx
   nella corrispondente icona `Wi...` di react-icons, distinguendo giorno e notte.
 - `format.js`: orari mostrati nell'**ora locale della città** (usando il campo
   `timezone` dell'API) e temperature arrotondate.
+
+### Step 5 – Previsioni dei prossimi giorni
+
+- `weatherApi.js`: aggiunto l'URL dell'API gratuita **5 Day / 3 Hour Forecast**
+  (`/data/2.5/forecast`), che restituisce 40 previsioni, una ogni 3 ore.
+- `forecast.js`: `groupForecastByDay()` raggruppa le previsioni per **data locale
+  della città**. Per ogni giorno calcola minima, massima, probabilità di pioggia
+  massima e prende icona e descrizione della fascia più vicina a mezzogiorno.
+  Oggi viene escluso (c'è già la card del meteo attuale). L'ultimo giorno di solito
+  non è completo: viene segnato come "dati parziali".
+- `DailyForecast`: card con i prossimi giorni (giorno, descrizione, icona,
+  massima/minima, probabilità di pioggia). Mobile first: su smartphone un giorno
+  per riga, da `md` in su i giorni sono colonne affiancate.
+- `CityWeather`: seconda chiamata a `useFetch()` per le previsioni, con spinner
+  ed errore separati da quelli del meteo attuale.
+- `format.js`: aggiunta `formatDay()` (es. "domenica 13 dic").
+
+### Step 6 – Grafico della temperatura
+
+- `TemperatureChart`: componente dedicato con un grafico ad area di **Recharts**
+  che mostra la temperatura delle prossime 24 ore (8 punti, uno ogni 3 ore).
+  - `ResponsiveContainer`: il grafico si adatta alla larghezza dello schermo.
+  - Tooltip personalizzato con ora, temperatura e descrizione al passaggio del
+    mouse (o al tocco su mobile).
+  - Una sola serie: niente legenda. Griglia leggera e linea da 2px.
+  - Accessibilità: gli stessi dati sono in una tabella nascosta per gli
+    screen reader.
+- `forecast.js`: aggiunta `getHourlyTemps()`, che prepara i dati del grafico
+  dalla stessa risposta dell'API Forecast (nessuna chiamata in più).
+- `CityWeather`: il grafico compare tra il meteo attuale e i prossimi giorni.
+- Nota: la build segnala un "chunk" più grande di 500 kB per via di Recharts.
+  È solo un avviso, non un errore.
