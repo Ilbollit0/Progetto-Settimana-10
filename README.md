@@ -53,15 +53,19 @@ Progetto-Settimana-10/
 │   │   │   ├── FetchError.jsx   # alert rosso per errori di rete/API
 │   │   │   └── FetchSpinner.jsx # spinner di caricamento
 │   │   ├── CityResults.jsx    # lista delle città trovate da scegliere
-│   │   ├── CityWeather.jsx    # pagina di dettaglio (per ora provvisoria)
+│   │   ├── CityWeather.jsx    # pagina di dettaglio: legge lat/lon e scarica il meteo
+│   │   ├── CurrentWeather.jsx # card con il meteo attuale e i dettagli
 │   │   ├── CustomNavbar.jsx   # navbar con hamburger su mobile
 │   │   ├── Footer.jsx         # crediti e fonte dati
 │   │   ├── Home.jsx           # landing page con la ricerca
 │   │   ├── Layout.jsx         # navbar + <Outlet /> + footer
 │   │   ├── NotFound.jsx       # alert 404 per pagina inesistente
-│   │   └── SearchForm.jsx     # form di ricerca (fetch solo al submit)
+│   │   ├── SearchForm.jsx     # form di ricerca (fetch solo al submit)
+│   │   └── WeatherIcon.jsx    # codice icona OpenWeatherMap → icona react-icons
 │   ├── modules/
-│   │   └── weatherApi.js      # funzioni che chiamano OpenWeatherMap
+│   │   ├── format.js          # formattazione di orari e temperature
+│   │   ├── useFetch.js        # custom hook per le fetch con AbortController
+│   │   └── weatherApi.js      # URL e funzioni per OpenWeatherMap
 │   ├── styles/
 │   │   └── custom.css         # personalizzazione di Bootstrap
 │   ├── App.jsx                # definizione delle rotte
@@ -102,6 +106,10 @@ main.jsx
             │   │   ├── <FetchSpinner> / <FetchError> / <Alert> città non trovata
             │   │   └── <CityResults>
             │   ├── <CityWeather>  (meteo/:lat/:lon)
+            │   │   ├── <Alert> coordinate non valide
+            │   │   ├── <FetchSpinner> / <FetchError>
+            │   │   └── <CurrentWeather>
+            │   │       └── <WeatherIcon>
             │   └── <NotFound>     (*)
             └── <Footer>
 ```
@@ -118,6 +126,11 @@ main.jsx
 5. Cliccando una città si va su `/meteo/:lat/:lon`. `CityWeather` legge le
    coordinate dall'URL con `useParams()`, quindi la pagina funziona anche se
    viene ricaricata o condivisa.
+6. `CityWeather` controlla le coordinate con `isValidCoords()`. Se sono valide
+   passa a `useFetch()` l'URL dell'API Current Weather: la fetch parte al
+   caricamento della pagina e riparte se cambiano le coordinate.
+7. La risposta arriva a `CurrentWeather` come prop `weather`, che la mostra
+   usando `WeatherIcon` e le funzioni di `format.js`.
 
 - `NotFound` legge il percorso con `useLocation()` e naviga con `useNavigate()`.
 
@@ -170,3 +183,21 @@ main.jsx
 - Nuova rotta `/meteo/:lat/:lon` con `CityWeather`, per ora una pagina provvisoria.
 - `common/FetchSpinner` e `common/FetchError`: componenti riutilizzabili per
   caricamento ed errori, come nelle esercitazioni della settimana.
+
+### Step 4 – Pagina di dettaglio con il meteo attuale
+
+- `weatherApi.js`: aggiunto l'URL dell'API gratuita **Current Weather**
+  (`/data/2.5/weather`) con `units=metric` (gradi Celsius) e `lang=it`
+  (descrizioni in italiano), più la funzione `isValidCoords()`.
+- `useFetch.js`: custom hook riutilizzabile (come `useFetchUsers` della W10D2)
+  con `useEffect` e `AbortController`. Se riceve `null` non fa la fetch.
+- `CityWeather`: legge `lat` e `lon` con `useParams()`. Se le coordinate non
+  sono valide (es. `/meteo/abc/999`) mostra un **alert** senza chiamare l'API.
+- `CurrentWeather`: card con città, icona, temperatura, descrizione, minima e
+  massima, più una griglia di dettagli (percepita, umidità, vento in km/h,
+  pressione, alba, tramonto) con icone react-icons. Su mobile la griglia ha 2
+  colonne, da `md` in su 3.
+- `WeatherIcon`: trasforma il codice icona di OpenWeatherMap (es. `01d`, `10n`)
+  nella corrispondente icona `Wi...` di react-icons, distinguendo giorno e notte.
+- `format.js`: orari mostrati nell'**ora locale della città** (usando il campo
+  `timezone` dell'API) e temperature arrotondate.
