@@ -10,7 +10,7 @@ const CustomNavbar = () => {
 
 	return (
 		// Mobile first: sotto md il menu è chiuso nell'hamburger
-		<Navbar bg='dark' data-bs-theme='dark' expand='md'>
+		<Navbar expand='md' sticky='top' className='navbar-glass'>
 			<Container>
 				<Navbar.Brand as={Link} to='/' className='d-flex align-items-center gap-1'>
 					<WiDaySunny size={32} aria-hidden='true' />

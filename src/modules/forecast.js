@@ -2,7 +2,7 @@
 
 // Data locale della città in formato "YYYY-MM-DD".
 // Sommiamo il timezone (secondi da UTC) e leggiamo la data in UTC.
-const localDateKey = (unixSeconds, timezone) =>
+export const localDateKey = (unixSeconds, timezone) =>
 	new Date((unixSeconds + timezone) * 1000).toISOString().slice(0, 10);
 
 // Ora locale della città (0-23)
@@ -44,10 +44,10 @@ export const groupForecastByDay = (list, timezone) => {
 	});
 };
 
-// Dati per il grafico: le prossime `count` previsioni (8 × 3 ore = 24 ore),
-// con l'ora locale della città e la temperatura arrotondata.
-export const getHourlyTemps = (list, timezone, count = 8) =>
-	list.slice(0, count).map((item) => ({
+// Trasforma una previsione nel punto del grafico: ora locale, temperatura, descrizione.
+// ts (orario Unix in secondi) serve per posizionare il punto sull'asse del tempo.
+const toChartPoint = (item, timezone) => ({
+		ts: item.dt,
 		time: new Date((item.dt + timezone) * 1000).toLocaleTimeString('it-IT', {
 			hour: '2-digit',
 			minute: '2-digit',
@@ -55,4 +55,27 @@ export const getHourlyTemps = (list, timezone, count = 8) =>
 		}),
 		temp: Math.round(item.main.temp),
 		description: item.weather[0].description,
-	}));
+});
+
+// Dati per il grafico: le prossime `count` previsioni (8 × 3 ore = 24 ore)
+export const getHourlyTemps = (list, timezone, count = 8) =>
+	list.slice(0, count).map((item) => toChartPoint(item, timezone));
+
+// Dati per il grafico di un giorno scelto ("YYYY-MM-DD", data locale della città)
+export const getDayTemps = (list, timezone, dateKey) =>
+	list
+		.filter((item) => localDateKey(item.dt, timezone) === dateKey)
+		.map((item) => toChartPoint(item, timezone));
+
+// Albe e tramonti che cadono nell'intervallo del grafico (da `from` a `to`, secondi Unix).
+// L'API Current Weather dà alba e tramonto di oggi: per i giorni dopo aggiungiamo
+// 24 ore alla volta (l'orario reale cambia di pochi minuti al giorno, approssimazione accettabile).
+const DAY = 24 * 60 * 60;
+export const getSunEvents = (sunrise, sunset, from, to) => {
+	const events = [];
+	for (let day = -1; day <= 6; day++) {
+		events.push({ ts: sunrise + day * DAY, type: 'sunrise' });
+		events.push({ ts: sunset + day * DAY, type: 'sunset' });
+	}
+	return events.filter((event) => event.ts >= from && event.ts <= to).sort((a, b) => a.ts - b.ts);
+};

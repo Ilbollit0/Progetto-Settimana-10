@@ -5,7 +5,7 @@ const Footer = () => {
 		<Container
 			as='footer'
 			fluid
-			className='bg-dark text-light text-center py-2 small'
+			className='footer-glass text-center py-2 small'
 		>
 			App Meteo - dati forniti da OpenWeatherMap - &copy; FS0326
 		</Container>

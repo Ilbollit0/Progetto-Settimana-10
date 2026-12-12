@@ -1,4 +1,208 @@
-/* Personalizzazione di Bootstrap
+/* =====================================================================
+   Personalizzazione di Bootstrap (CSS normale, niente Sass)
    Questo file viene caricato DOPO bootstrap.min.css (vedi main.jsx),
-   quindi le regole e le variabili CSS (--bs-...) scritte qui hanno la precedenza.
-   (Colori, font e altri override verranno aggiunti nei prossimi step.) */
+   quindi le variabili --bs-* e le regole scritte qui hanno la precedenza.
+   Il tema scuro di Bootstrap è attivo da index.html (data-bs-theme="dark").
+   ===================================================================== */
+
+/* ---------- 1. Colori e variabili dell'app ---------- */
+:root,
+[data-bs-theme='dark'] {
+	/* Palette "cielo" */
+	--app-sky: #38bdf8; /* azzurro cielo: colore principale */
+	--app-sky-hover: #7dd3fc;
+	--app-sky-ink: #0b1324; /* testo scuro sopra l'azzurro */
+	--app-night: #0b1e46;
+	--app-glass-bg: rgba(10, 18, 40, 0.55);
+	--app-glass-border: rgba(255, 255, 255, 0.18);
+	--app-glass-blur: 12px;
+
+	/* Variabili di Bootstrap sovrascritte */
+	--bs-primary: var(--app-sky);
+	--bs-primary-rgb: 56, 189, 248;
+	--bs-link-color: var(--app-sky);
+	--bs-link-color-rgb: 56, 189, 248;
+	--bs-link-hover-color: var(--app-sky-hover);
+	--bs-link-hover-color-rgb: 125, 211, 252;
+	--bs-body-font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--bs-body-bg: var(--app-night);
+	--bs-border-color: var(--app-glass-border);
+	--bs-border-radius: 0.75rem;
+	--bs-border-radius-lg: 1.25rem;
+	--bs-focus-ring-color: rgba(56, 189, 248, 0.35);
+}
+
+/* ---------- 2. Sfondo della pagina ---------- */
+/* Cielo sfumato fisso: verrà sostituito dalla scena meteo nella pagina di dettaglio */
+body {
+	min-height: 100vh;
+	background: linear-gradient(160deg, #0b1e46 0%, #1e3a8a 45%, #2563eb 100%) fixed;
+}
+
+/* Titoli e testi che stanno direttamente sullo sfondo: ombra per leggerli meglio */
+h1,
+.lead {
+	text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- 3. Effetto "vetro" ---------- */
+/* Card, liste, alert e campi di testo: sfondo scuro trasparente + sfocatura.
+   -webkit-backdrop-filter serve per Safari. */
+.card,
+.list-group-item,
+.alert,
+.form-control,
+.glass {
+	-webkit-backdrop-filter: blur(var(--app-glass-blur));
+	backdrop-filter: blur(var(--app-glass-blur));
+}
+
+.card {
+	--bs-card-bg: var(--app-glass-bg);
+	--bs-card-border-color: var(--app-glass-border);
+	--bs-card-border-radius: var(--bs-border-radius-lg);
+	--bs-card-inner-border-radius: var(--bs-border-radius-lg);
+}
+
+.list-group {
+	--bs-list-group-bg: var(--app-glass-bg);
+	--bs-list-group-border-color: var(--app-glass-border);
+	--bs-list-group-action-hover-bg: rgba(56, 189, 248, 0.15);
+	--bs-list-group-action-active-bg: rgba(56, 189, 248, 0.25);
+	--bs-list-group-border-radius: var(--bs-border-radius);
+}
+
+.glass {
+	background: var(--app-glass-bg);
+	border: 1px solid var(--app-glass-border);
+}
+
+/* Riquadri interni (dettagli, giorni, inquinanti): leggermente più chiari */
+.card .border.rounded {
+	background: rgba(255, 255, 255, 0.05);
+}
+
+/* ---------- 4. Bottoni ---------- */
+/* Nel CSS compilato di Bootstrap i colori dei bottoni sono scritti a mano:
+   cambiare --bs-primary non basta, vanno sovrascritte le variabili --bs-btn-* */
+.btn-primary {
+	--bs-btn-color: var(--app-sky-ink);
+	--bs-btn-bg: var(--app-sky);
+	--bs-btn-border-color: var(--app-sky);
+	--bs-btn-hover-color: var(--app-sky-ink);
+	--bs-btn-hover-bg: var(--app-sky-hover);
+	--bs-btn-hover-border-color: var(--app-sky-hover);
+	--bs-btn-active-color: var(--app-sky-ink);
+	--bs-btn-active-bg: var(--app-sky-hover);
+	--bs-btn-active-border-color: var(--app-sky-hover);
+	--bs-btn-disabled-color: var(--app-sky-ink);
+	--bs-btn-disabled-bg: var(--app-sky);
+	--bs-btn-disabled-border-color: var(--app-sky);
+	--bs-btn-focus-shadow-rgb: 56, 189, 248;
+	font-weight: 600;
+}
+
+.btn-outline-secondary {
+	--bs-btn-color: #fff;
+	--bs-btn-border-color: var(--app-glass-border);
+	--bs-btn-hover-bg: rgba(255, 255, 255, 0.12);
+	--bs-btn-hover-border-color: rgba(255, 255, 255, 0.35);
+	--bs-btn-active-bg: rgba(255, 255, 255, 0.2);
+}
+
+/* ---------- 5. Campo di ricerca ---------- */
+.form-control {
+	background-color: var(--app-glass-bg);
+	border-color: var(--app-glass-border);
+}
+
+.form-control:focus {
+	background-color: var(--app-glass-bg);
+	border-color: var(--app-sky);
+	box-shadow: 0 0 0 0.25rem var(--bs-focus-ring-color);
+}
+
+.form-control::placeholder {
+	color: rgba(255, 255, 255, 0.6);
+}
+
+/* ---------- 6. Navbar e footer trasparenti ---------- */
+.navbar-glass {
+	background: rgba(10, 18, 40, 0.35);
+	border-bottom: 1px solid var(--app-glass-border);
+	-webkit-backdrop-filter: blur(var(--app-glass-blur));
+	backdrop-filter: blur(var(--app-glass-blur));
+}
+
+.navbar-glass .navbar-brand {
+	font-weight: 700;
+	letter-spacing: 0.02em;
+}
+
+.footer-glass {
+	background: rgba(10, 18, 40, 0.6);
+	border-top: 1px solid var(--app-glass-border);
+	color: rgba(255, 255, 255, 0.75);
+}
+
+/* ---------- 7. Piccole animazioni ---------- */
+.list-group-item-action {
+	transition: background-color 0.2s ease, padding-left 0.2s ease;
+}
+
+.list-group-item-action:hover {
+	padding-left: 1.25rem;
+}
+
+/* Chi ha attivato "riduci movimento" nel sistema non vede animazioni */
+@media (prefers-reduced-motion: reduce) {
+	* {
+		transition: none !important;
+		animation: none !important;
+	}
+}
+
+/* ---------- 8. Card dei preferiti ---------- */
+/* Tutta la card è cliccabile: al passaggio si alza leggermente */
+.favorite-card {
+	transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.favorite-card:hover {
+	transform: translateY(-3px);
+	border-color: var(--app-sky);
+}
+
+/* ---------- 9. Giorni delle previsioni cliccabili ---------- */
+/* Il bottone non deve sembrare un bottone di sistema: stesso aspetto dei riquadri */
+.day-button {
+	color: inherit;
+	background: rgba(255, 255, 255, 0.05);
+	transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.day-button:hover {
+	background: rgba(56, 189, 248, 0.12);
+}
+
+.day-button.active {
+	background: rgba(56, 189, 248, 0.2);
+	border-color: var(--app-sky) !important;
+}
+
+.day-button:focus-visible {
+	outline: 2px solid var(--app-sky);
+	outline-offset: 2px;
+}
+
+/* ---------- 10. Maiuscola solo sulla prima lettera ---------- */
+/* text-capitalize di Bootstrap mette la maiuscola a OGNI parola ("Cielo Sereno"):
+   in italiano si scrive "Cielo sereno". ::first-letter funziona solo su elementi
+   a blocco: i <div> e i <p> lo sono già, gli <span> diventano inline-block. */
+span.first-upper {
+	display: inline-block;
+}
+
+.first-upper::first-letter {
+	text-transform: uppercase;
+}

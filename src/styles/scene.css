@@ -1,0 +1,276 @@
+/* =====================================================================
+   Scena meteo animata (componente WeatherScene)
+   Strato fisso dietro tutta la pagina: z-index -1 lo mette sotto i contenuti
+   ma sopra lo sfondo del body.
+   ===================================================================== */
+
+.weather-scene {
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	overflow: hidden;
+	pointer-events: none;
+	transition: background 1s ease;
+}
+
+/* ---------- Cielo: un gradiente per ogni condizione, di giorno e di notte ---------- */
+.scene-clear-day { background: linear-gradient(#1e6fd9, #5fb3f5 60%, #a7d8ff); }
+.scene-clear-night { background: linear-gradient(#020617, #0b1e46 60%, #1e293b); }
+.scene-few-clouds-day { background: linear-gradient(#2a6fc4, #6aaee8 60%, #b3d6f2); }
+.scene-few-clouds-night { background: linear-gradient(#030a1f, #0f1f45 60%, #24324a); }
+.scene-clouds-day { background: linear-gradient(#4b6584, #7f97b2 60%, #b8c6d6); }
+.scene-clouds-night { background: linear-gradient(#0f172a, #1e293b 60%, #334155); }
+.scene-rain-day { background: linear-gradient(#334155, #475569 60%, #64748b); }
+.scene-rain-night { background: linear-gradient(#0b1120, #1e293b 60%, #334155); }
+.scene-storm-day,
+.scene-storm-night { background: linear-gradient(#1a1a2e, #2d3047 60%, #3f4461); }
+.scene-snow-day { background: linear-gradient(#8fa9c4, #c4d4e4 60%, #eef3f8); }
+.scene-snow-night { background: linear-gradient(#1e293b, #334155 60%, #64748b); }
+.scene-fog-day { background: linear-gradient(#8d99a6, #b0bac4 60%, #d1d7dd); }
+.scene-fog-night { background: linear-gradient(#1f2937, #374151 60%, #4b5563); }
+
+/* ---------- Sole ---------- */
+.sun {
+	position: absolute;
+	top: 8%;
+	right: 10%;
+	width: clamp(80px, 16vw, 160px);
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: radial-gradient(circle, #fff7c2 0%, #fde047 45%, #fbbf24 70%);
+	box-shadow: 0 0 60px 20px rgba(253, 224, 71, 0.55);
+	animation: sun-glow 6s ease-in-out infinite alternate;
+}
+
+@keyframes sun-glow {
+	to { box-shadow: 0 0 90px 35px rgba(253, 224, 71, 0.7); }
+}
+
+/* ---------- Luna (falce ottenuta con un'ombra) e stelle ---------- */
+.moon {
+	position: absolute;
+	top: 9%;
+	right: 12%;
+	width: clamp(60px, 11vw, 110px);
+	aspect-ratio: 1;
+	border-radius: 50%;
+	box-shadow: 18px 12px 0 0 #fef9c3;
+	filter: drop-shadow(0 0 18px rgba(254, 249, 195, 0.5));
+}
+
+.star {
+	position: absolute;
+	width: 3px;
+	height: 3px;
+	border-radius: 50%;
+	background: #fff;
+	animation: twinkle 3s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+	50% { opacity: 0.2; }
+}
+
+/* ---------- Nuvole: tre cerchi uniti (div + ::before + ::after) che scorrono ---------- */
+.cloud {
+	position: absolute;
+	left: 0;
+	width: 180px;
+	height: 60px;
+	border-radius: 60px;
+	background: rgba(255, 255, 255, 0.85);
+	filter: blur(1px);
+	animation-name: cloud-drift;
+	animation-timing-function: linear;
+	animation-iteration-count: infinite;
+}
+
+.cloud::before,
+.cloud::after {
+	content: '';
+	position: absolute;
+	border-radius: 50%;
+	background: inherit;
+}
+
+.cloud::before { width: 90px; height: 90px; top: -45px; left: 25px; }
+.cloud::after { width: 70px; height: 70px; top: -30px; right: 25px; }
+
+.cloud-dark { background: rgba(71, 85, 105, 0.9); }
+
+@keyframes cloud-drift {
+	from { translate: -250px 0; }
+	to { translate: calc(100vw + 250px) 0; }
+}
+
+/* ---------- Pioggia ---------- */
+.drop {
+	position: absolute;
+	top: -10%;
+	width: 2px;
+	height: 18px;
+	background: linear-gradient(transparent, rgba(186, 230, 253, 0.8));
+	animation: fall linear infinite;
+}
+
+@keyframes fall {
+	to { transform: translateY(115vh); }
+}
+
+/* ---------- Neve ---------- */
+.flake {
+	position: absolute;
+	top: -5%;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #fff;
+	opacity: 0.9;
+	animation: snow-fall linear infinite;
+}
+
+@keyframes snow-fall {
+	50% { translate: 25px 55vh; }
+	to { translate: -10px 110vh; }
+}
+
+/* ---------- Lampi del temporale ---------- */
+.lightning {
+	position: absolute;
+	inset: 0;
+	background: #fff;
+	opacity: 0;
+	animation: flash 7s infinite;
+}
+
+@keyframes flash {
+	0%, 90%, 94%, 100% { opacity: 0; }
+	91%, 93% { opacity: 0.35; }
+}
+
+/* ---------- Nebbia ---------- */
+.fog {
+	position: absolute;
+	left: -50%;
+	width: 200%;
+	height: 35%;
+	background: linear-gradient(transparent, rgba(255, 255, 255, 0.35), transparent);
+	filter: blur(12px);
+	animation: fog-move 40s ease-in-out infinite alternate;
+}
+
+.fog-1 { top: 30%; }
+.fog-2 { top: 60%; animation-duration: 55s; animation-direction: alternate-reverse; }
+
+@keyframes fog-move {
+	to { translate: 25% 0; }
+}
+
+/* ---------- Velo della temperatura ---------- */
+.tint {
+	position: absolute;
+	inset: 0;
+}
+
+.tint-hot { background: radial-gradient(circle at 85% 10%, rgba(251, 146, 60, 0.35), transparent 60%); }
+.tint-frost { background: radial-gradient(ellipse at center, transparent 55%, rgba(224, 242, 254, 0.35)); }
+
+/* ---------- Mobile first: meno particelle sugli schermi piccoli ---------- */
+.drop:nth-of-type(2n),
+.flake:nth-of-type(2n) {
+	display: none;
+}
+
+@media (min-width: 768px) {
+	.drop:nth-of-type(2n),
+	.flake:nth-of-type(2n) {
+		display: block;
+	}
+}
+
+/* ---------- Leggibilità sui cieli chiari ---------- */
+/* WeatherScene mette data-scene-light="true" sul body quando il cielo è chiaro */
+body[data-scene-light='true'] {
+	--app-glass-bg: rgba(10, 18, 40, 0.84);
+}
+
+body[data-scene-light='true'] .navbar-glass,
+body[data-scene-light='true'] .footer-glass {
+	background: rgba(10, 18, 40, 0.65);
+}
+
+/* Barra in alto della pagina di dettaglio ("Nuova ricerca" e stellina): sempre su vetro */
+.detail-topbar {
+	background: var(--app-glass-bg);
+	border: 1px solid var(--app-glass-border);
+	-webkit-backdrop-filter: blur(var(--app-glass-blur));
+	backdrop-filter: blur(var(--app-glass-blur));
+}
+
+/* ---------- "Riduci movimento" ---------- */
+/* custom.css ferma tutte le animazioni: qui sistemiamo la scena ferma.
+   Le nuvole si distribuiscono nel cielo invece di restare tutte a sinistra,
+   pioggia e neve (che senza movimento sarebbero fuori schermo) vengono nascoste. */
+@media (prefers-reduced-motion: reduce) {
+	.cloud {
+		translate: var(--cloud-x) 0;
+	}
+
+	.drop,
+	.flake,
+	.lightning {
+		display: none !important;
+	}
+}
+
+/* ---------- Skyline con i monumenti (componente Skyline) ---------- */
+.skyline {
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	width: 100%;
+	/* Stessa proporzione del disegno (1200 × 300 = 4:1): sugli schermi larghi non viene
+	   tagliato niente. Su mobile l'altezza minima lo rende più "alto" del 4:1 e quindi
+	   vengono tagliati solo i lati (il monumento al centro resta visibile). */
+	aspect-ratio: 4 / 1;
+	min-height: clamp(170px, 34vh, 340px);
+}
+
+/* Sagome blu scuro di giorno, quasi nere di notte */
+.skyline-day { color: rgba(15, 23, 42, 0.7); }
+.skyline-night { color: #020617; }
+
+/* I palazzi sullo sfondo sono più chiari: danno profondità */
+.skyline-back { opacity: 0.45; }
+
+/* Finestre accese di notte */
+.skyline-windows { fill: #fde68a; opacity: 0.75; }
+
+/* Posizione del monumento nello skyline (unità del viewBox, largo 1200):
+   al centro su mobile e tablet, a destra da xl in su, dove le card lasciano spazio */
+.monument-position {
+	transform: translateX(600px);
+}
+
+@media (min-width: 1200px) {
+	.monument-position {
+		transform: translateX(960px);
+	}
+}
+
+/* Spazio in fondo alla pagina di dettaglio, alto quanto lo skyline */
+.skyline-spacer {
+	height: max(clamp(170px, 34vh, 340px), 25vw);
+}
+
+/* ---------- Sole e luna su mobile ---------- */
+/* Sugli schermi piccoli il titolo occupa tutta la larghezza: sole e luna scendono
+   sopra lo skyline, così non coprono il testo. Da md in su tornano in alto a destra. */
+@media (max-width: 767.98px) {
+	.sun,
+	.moon {
+		top: auto;
+		bottom: calc(clamp(170px, 34vh, 340px) + 20px);
+		right: 8%;
+	}
+}

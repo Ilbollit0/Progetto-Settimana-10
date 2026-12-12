@@ -1,0 +1,4 @@
+# Netlify: qualsiasi indirizzo (es. /meteo/41.89/12.48 o /preferiti) restituisce index.html,
+# poi è React Router a mostrare la pagina giusta. Senza questa regola, ricaricando
+# una pagina diversa dalla home Netlify risponderebbe 404.
+/*    /index.html   200
