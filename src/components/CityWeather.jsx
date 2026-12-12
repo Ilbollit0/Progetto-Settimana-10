@@ -6,6 +6,7 @@ import { groupForecastByDay, getHourlyTemps } from '../modules/forecast';
 import CurrentWeather from './CurrentWeather';
 import DailyForecast from './DailyForecast';
 import TemperatureChart from './TemperatureChart';
+import FavoriteButton from './FavoriteButton';
 import FetchSpinner from './common/FetchSpinner';
 import FetchError from './common/FetchError';
 
@@ -29,9 +30,20 @@ const CityWeather = () => {
 		<Container>
 			<Row className='justify-content-center'>
 				<Col md={10} lg={8}>
-					<Link to='/' className='d-inline-block mb-3'>
-						← Nuova ricerca
-					</Link>
+					{/* Barra in alto: torna alla ricerca a sinistra, stellina dei preferiti a destra */}
+					<div className='d-flex justify-content-between align-items-center mb-3 gap-2'>
+						<Link to='/'>← Nuova ricerca</Link>
+						{current.data && (
+							<FavoriteButton
+								city={{
+									lat,
+									lon,
+									name: current.data.name,
+									country: current.data.sys.country,
+								}}
+							/>
+						)}
+					</div>
 
 					{!validCoords && (
 						<Alert variant='warning'>

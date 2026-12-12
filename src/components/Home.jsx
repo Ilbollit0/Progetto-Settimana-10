@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useState, use } from 'react';
 import { Container, Row, Col, Alert } from 'react-bootstrap';
 import { searchCities } from '../modules/weatherApi';
+import { FavoritesContext } from '../modules/FavoritesContext';
 import SearchForm from './SearchForm';
 import CityResults from './CityResults';
+import FavoritesList from './FavoritesList';
 import FetchSpinner from './common/FetchSpinner';
 import FetchError from './common/FetchError';
 
@@ -11,6 +13,7 @@ const Home = () => {
 	const [lastQuery, setLastQuery] = useState('');
 	const [isLoading, setIsLoading] = useState(false);
 	const [fetchError, setFetchError] = useState(null);
+	const { favorites } = use(FavoritesContext);
 
 	// Chiamata solo al submit del form
 	const handleSearch = async (query) => {
@@ -52,6 +55,14 @@ const Home = () => {
 						)}
 						{!isLoading && cities.length > 0 && <CityResults cities={cities} />}
 					</div>
+
+					{/* Accesso rapido alle città salvate (solo se ce ne sono) */}
+					{favorites.length > 0 && (
+						<section className='mt-4'>
+							<h2 className='h5'>Le tue città</h2>
+							<FavoritesList />
+						</section>
+					)}
 				</Col>
 			</Row>
 		</Container>

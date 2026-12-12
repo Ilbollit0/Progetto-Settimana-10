@@ -57,6 +57,9 @@ Progetto-Settimana-10/
 │   │   ├── CurrentWeather.jsx # card con il meteo attuale e i dettagli
 │   │   ├── CustomNavbar.jsx   # navbar con hamburger su mobile
 │   │   ├── DailyForecast.jsx  # previsioni dei prossimi giorni
+│   │   ├── FavoriteButton.jsx # stellina aggiungi/togli dai preferiti
+│   │   ├── Favorites.jsx      # pagina /preferiti
+│   │   ├── FavoritesList.jsx  # elenco delle città preferite
 │   │   ├── Footer.jsx         # crediti e fonte dati
 │   │   ├── Home.jsx           # landing page con la ricerca
 │   │   ├── Layout.jsx         # navbar + <Outlet /> + footer
@@ -65,6 +68,8 @@ Progetto-Settimana-10/
 │   │   ├── TemperatureChart.jsx # grafico Recharts delle prossime 24 ore
 │   │   └── WeatherIcon.jsx    # codice icona OpenWeatherMap → icona react-icons
 │   ├── modules/
+│   │   ├── FavoritesContext.js # contesto React dei preferiti
+│   │   ├── favoritesStorage.js # lettura/scrittura dei preferiti nel localStorage
 │   │   ├── forecast.js        # previsioni per giorno e dati per il grafico
 │   │   ├── format.js          # formattazione di orari, giorni e temperature
 │   │   ├── useFetch.js        # custom hook per le fetch con AbortController
@@ -91,6 +96,7 @@ Come sono collegati tra loro i pezzi dell'app (aggiornato a ogni step).
 | -------------------- | ------------- | --------------------------------------- |
 | `/`                  | `Home`        | Landing page con la ricerca della città |
 | `/meteo/:lat/:lon`   | `CityWeather` | Dettaglio meteo della città scelta      |
+| `/preferiti`         | `Favorites`   | Elenco delle città preferite            |
 | `*`                  | `NotFound`    | Alert 404 per percorsi inesistenti      |
 
 Tutte le rotte sono figlie di `Layout`, quindi navbar e footer sono sempre visibili.
@@ -101,14 +107,16 @@ Tutte le rotte sono figlie di `Layout`, quindi navbar e footer sono sempre visib
 main.jsx
 └── <BrowserRouter>
     └── <App>                      (Routes)
-        └── <Layout>               (rotta "/")
-            ├── <CustomNavbar>
+        └── <Layout>               (rotta "/", stato dei preferiti + FavoritesContext)
+            ├── <CustomNavbar>     (link Preferiti con contatore)
             ├── <Outlet>           → pagina della rotta corrente
             │   ├── <Home>         (index)
             │   │   ├── <SearchForm>
             │   │   ├── <FetchSpinner> / <FetchError> / <Alert> città non trovata
-            │   │   └── <CityResults>
+            │   │   ├── <CityResults>
+            │   │   └── <FavoritesList> "Le tue città" (se ci sono preferiti)
             │   ├── <CityWeather>  (meteo/:lat/:lon)
+            │   │   ├── <FavoriteButton>
             │   │   ├── <Alert> coordinate non valide
             │   │   ├── <FetchSpinner> / <FetchError>   (uno per ogni fetch)
             │   │   ├── <CurrentWeather>
@@ -116,6 +124,8 @@ main.jsx
             │   │   ├── <TemperatureChart>
             │   │   └── <DailyForecast>
             │   │       └── <WeatherIcon>
+            │   ├── <Favorites>    (preferiti)
+            │   │   └── <Alert> lista vuota / <FavoritesList>
             │   └── <NotFound>     (*)
             └── <Footer>
 ```
@@ -147,6 +157,17 @@ main.jsx
     come prop `data`.
 
 - `NotFound` legge il percorso con `useLocation()` e naviga con `useNavigate()`.
+
+**Preferiti**
+
+- Lo stato `favorites` vive in `Layout`, che lo condivide con tutta l'app tramite
+  `FavoritesContext` insieme alle funzioni `isFavorite`, `toggleFavorite` e
+  `removeFavorite`.
+- I componenti lo leggono con `use(FavoritesContext)`: `CustomNavbar` (contatore),
+  `Home` e `Favorites` (lista), `FavoriteButton` (stellina), `FavoritesList`.
+- All'avvio i preferiti vengono letti dal `localStorage`; a ogni modifica un
+  `useEffect` li salva di nuovo, così restano anche chiudendo il browser.
+- Ogni città è identificata dalle sue coordinate (`lat,lon`), le stesse dell'URL.
 
 ## Diario di sviluppo
 
@@ -247,3 +268,18 @@ main.jsx
 - `CityWeather`: il grafico compare tra il meteo attuale e i prossimi giorni.
 - Nota: la build segnala un "chunk" più grande di 500 kB per via di Recharts.
   È solo un avviso, non un errore.
+
+### Step 7 – Città preferite (funzionalità extra)
+
+- `FavoritesContext` + stato in `Layout`: i preferiti sono condivisi da tutta
+  l'app con il **Context API** (come `ThemeContext` della W10D3).
+- `favoritesStorage.js`: salvataggio nel **localStorage**. Se il dato salvato è
+  mancante o corrotto si riparte da una lista vuota invece di andare in errore.
+- `FavoriteButton`: stellina (`FaStar` / `FaRegStar`) nella pagina di dettaglio
+  per aggiungere o togliere la città.
+- `FavoritesList`: elenco delle città salvate, cliccabili, con bottone per
+  rimuoverle.
+- Nuova rotta `/preferiti` con la pagina `Favorites`: se la lista è vuota mostra
+  un **alert** con il link alla ricerca.
+- Navbar: link "Preferiti" con il numero di città salvate.
+- Home: sezione "Le tue città" sotto la ricerca, visibile solo se ci sono preferiti.
