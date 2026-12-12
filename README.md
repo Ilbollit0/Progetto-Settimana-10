@@ -121,7 +121,7 @@ main.jsx
             │   │   ├── <FetchSpinner> / <FetchError>   (uno per ogni fetch)
             │   │   ├── <CurrentWeather>
             │   │   │   └── <WeatherIcon>
-            │   │   ├── <TemperatureChart>
+            │   │   ├── <Suspense> → <TemperatureChart>  (caricato con React.lazy)
             │   │   └── <DailyForecast>
             │   │       └── <WeatherIcon>
             │   ├── <Favorites>    (preferiti)
@@ -283,3 +283,14 @@ main.jsx
   un **alert** con il link alla ricerca.
 - Navbar: link "Preferiti" con il numero di città salvate.
 - Home: sezione "Le tue città" sotto la ricerca, visibile solo se ci sono preferiti.
+
+### Step 8 – Caricamento "lazy" del grafico
+
+- `TemperatureChart` viene importato con `React.lazy()` invece che con un
+  normale `import`. Vite mette il suo codice (e quello di Recharts) in un file
+  separato, che il browser scarica **solo quando il grafico deve comparire**.
+- `<Suspense fallback={<FetchSpinner />}>` mostra lo spinner nel frattempo.
+- Risultato della build: il JavaScript iniziale passa da un unico file oltre i
+  500 kB a 363 kB, il grafico sta in un file a parte da 415 kB e l'avviso
+  "chunk più grande di 500 kB" non compare più. La home si apre più velocemente
+  perché non scarica Recharts.

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Container, Row, Col, Alert } from 'react-bootstrap';
 import { useParams, Link } from 'react-router';
 import { useFetch } from '../modules/useFetch';
@@ -5,10 +6,13 @@ import { currentWeatherUrl, forecastUrl, isValidCoords } from '../modules/weathe
 import { groupForecastByDay, getHourlyTemps } from '../modules/forecast';
 import CurrentWeather from './CurrentWeather';
 import DailyForecast from './DailyForecast';
-import TemperatureChart from './TemperatureChart';
 import FavoriteButton from './FavoriteButton';
 import FetchSpinner from './common/FetchSpinner';
 import FetchError from './common/FetchError';
+
+// Il grafico usa Recharts, che pesa molto: con lazy() il suo codice viene
+// scaricato in un file separato solo quando il grafico deve comparire.
+const TemperatureChart = lazy(() => import('./TemperatureChart'));
 
 // Pagina di dettaglio: legge le coordinate dall'URL e scarica meteo attuale e previsioni
 const CityWeather = () => {
@@ -61,7 +65,12 @@ const CityWeather = () => {
 					<div className='mt-3 d-flex flex-column gap-3'>
 						{forecast.isLoading && <FetchSpinner />}
 						{forecast.fetchError && <FetchError error={forecast.fetchError} />}
-						{hourlyTemps.length > 0 && <TemperatureChart data={hourlyTemps} />}
+						{hourlyTemps.length > 0 && (
+							// Suspense mostra lo spinner finché il codice del grafico non è arrivato
+							<Suspense fallback={<FetchSpinner />}>
+								<TemperatureChart data={hourlyTemps} />
+							</Suspense>
+						)}
 						{days.length > 0 && <DailyForecast days={days} />}
 					</div>
 				</Col>
