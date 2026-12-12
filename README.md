@@ -49,11 +49,19 @@ Progetto-Settimana-10/
 │   └── favicon.svg
 ├── src/
 │   ├── components/
+│   │   ├── common/
+│   │   │   ├── FetchError.jsx   # alert rosso per errori di rete/API
+│   │   │   └── FetchSpinner.jsx # spinner di caricamento
+│   │   ├── CityResults.jsx    # lista delle città trovate da scegliere
+│   │   ├── CityWeather.jsx    # pagina di dettaglio (per ora provvisoria)
 │   │   ├── CustomNavbar.jsx   # navbar con hamburger su mobile
 │   │   ├── Footer.jsx         # crediti e fonte dati
-│   │   ├── Home.jsx           # landing page
+│   │   ├── Home.jsx           # landing page con la ricerca
 │   │   ├── Layout.jsx         # navbar + <Outlet /> + footer
-│   │   └── NotFound.jsx       # alert 404 per pagina inesistente
+│   │   ├── NotFound.jsx       # alert 404 per pagina inesistente
+│   │   └── SearchForm.jsx     # form di ricerca (fetch solo al submit)
+│   ├── modules/
+│   │   └── weatherApi.js      # funzioni che chiamano OpenWeatherMap
 │   ├── styles/
 │   │   └── custom.css         # personalizzazione di Bootstrap
 │   ├── App.jsx                # definizione delle rotte
@@ -72,10 +80,11 @@ Come sono collegati tra loro i pezzi dell'app (aggiornato a ogni step).
 
 ### Rotte
 
-| Percorso | Componente | Descrizione                         |
-| -------- | ---------- | ----------------------------------- |
-| `/`      | `Home`     | Landing page                        |
-| `*`      | `NotFound` | Alert 404 per percorsi inesistenti  |
+| Percorso             | Componente    | Descrizione                             |
+| -------------------- | ------------- | --------------------------------------- |
+| `/`                  | `Home`        | Landing page con la ricerca della città |
+| `/meteo/:lat/:lon`   | `CityWeather` | Dettaglio meteo della città scelta      |
+| `*`                  | `NotFound`    | Alert 404 per percorsi inesistenti      |
 
 Tutte le rotte sono figlie di `Layout`, quindi navbar e footer sono sempre visibili.
 
@@ -89,13 +98,27 @@ main.jsx
             ├── <CustomNavbar>
             ├── <Outlet>           → pagina della rotta corrente
             │   ├── <Home>         (index)
+            │   │   ├── <SearchForm>
+            │   │   ├── <FetchSpinner> / <FetchError> / <Alert> città non trovata
+            │   │   └── <CityResults>
+            │   ├── <CityWeather>  (meteo/:lat/:lon)
             │   └── <NotFound>     (*)
             └── <Footer>
 ```
 
 ### Flusso dei dati
 
-- Per ora nessuno stato e nessuna fetch: i componenti sono solo di presentazione.
+1. L'utente scrive la città in `SearchForm` e invia il form.
+2. `SearchForm` legge il valore con `FormData` e chiama `onSearch(city)`,
+   la funzione ricevuta come prop da `Home`.
+3. `Home` chiama `searchCities()` di `modules/weatherApi.js` (API Geocoding) e salva
+   il risultato nel suo stato: `cities`, `lastQuery`, `isLoading`, `fetchError`.
+4. In base allo stato `Home` mostra spinner, errore, alert "città non trovata"
+   oppure `CityResults` con la lista (passata come prop `cities`).
+5. Cliccando una città si va su `/meteo/:lat/:lon`. `CityWeather` legge le
+   coordinate dall'URL con `useParams()`, quindi la pagina funziona anche se
+   viene ricaricata o condivisa.
+
 - `NotFound` legge il percorso con `useLocation()` e naviga con `useNavigate()`.
 
 ## Diario di sviluppo
@@ -129,3 +152,21 @@ main.jsx
 - Aggiunte al README le sezioni "Struttura del progetto (scaffolding)" e
   "Scaffolding logico" (rotte, albero dei componenti, flusso dei dati), da
   aggiornare a ogni step.
+
+### Step 3 – Ricerca della città
+
+- `modules/weatherApi.js`: funzione `searchCities()` che chiama l'API gratuita
+  **Geocoding** di OpenWeatherMap (`/geo/1.0/direct`, max 5 risultati). La API
+  key si legge da `import.meta.env.VITE_OWM_API_KEY`.
+- `SearchForm`: input dentro un **form**, la ricerca parte **solo al submit**.
+  L'input non ha `onChange`: il valore si legge con `FormData` all'invio.
+  Il campo è `required` e gli spazi vuoti vengono ignorati.
+- `Home`: gestisce lo stato della ricerca e mostra spinner, errore o risultati.
+- **Alert "città non trovata"**: se la città non esiste, l'API risponde con un
+  array vuoto e compare un alert giallo con il testo cercato.
+- `CityResults`: lista delle città trovate (nome in italiano se disponibile,
+  regione e nazione). Serve perché lo stesso nome può indicare più città
+  (es. Paris in Francia e negli USA).
+- Nuova rotta `/meteo/:lat/:lon` con `CityWeather`, per ora una pagina provvisoria.
+- `common/FetchSpinner` e `common/FetchError`: componenti riutilizzabili per
+  caricamento ed errori, come nelle esercitazioni della settimana.
